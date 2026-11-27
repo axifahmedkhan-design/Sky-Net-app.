@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b50"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SKY NET</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}
+body{margin:0}header{background:#102b50;color:white;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}main{max-width:1200px;margin:22px auto;padding:0 14px}
+.panel{background:white;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 12px #102b5010}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f0f5fc;border-radius:10px;padding:14px}.stat b{display:block;font-size:22px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}
+input,select,button{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%}
+button{background:#1557a0;color:white;border:0;cursor:pointer;font-weight:600}button.secondary{background:#e8eef6;color:#17324f}button.danger{background:#b42318}
+.actions{display:flex;gap:6px}.actions button{padding:7px;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf1;font-size:14px}
+.tablewrap{overflow:auto}.muted{color:#64748b;font-size:13px}.hidden{display:none!important}
+#login{max-width:390px;margin:10vh auto}.pill{padding:4px 8px;border-radius:20px;background:#fff1d6;color:#925b00;font-size:12px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;gap:10px;flex-direction:column}main{margin:12px auto;padding:0 9px}.panel{padding:12px;border-radius:11px}.row{gap:8px}.row>*{min-width:100%;}input,select,button{min-height:44px;font-size:16px}.actions{min-width:120px}.tablewrap{max-width:100%;-webkit-overflow-scrolling:touch}h2{font-size:19px}}
+</style></head>
+<body>
+<section id="login" class="panel">
+<h1 style="color:#102b50;margin-bottom:8px">SKY NET</h1><p class="muted">Admin login</p>
+<form id="loginForm"><input id="username" placeholder="Username" value="skynetadmin" required><br><br>
+<input id="password" type="password" placeholder="Password" required><br><br><button>Login</button></form>
+<p class="muted" id="loginMsg">First use: enter a password to create your local admin login.</p>
+</section>
+<div id="app" class="hidden">
+<header><h1>SKY NET</h1><div class="row" style="max-width:250px"><button class="secondary" id="exportBtn">Export CSV</button><button class="secondary" id="logoutBtn">Logout</button></div></header>
+<main>
+<div class="panel"><div class="stats">
+<div class="stat">Total customers<b id="total">0</b></div><div class="stat">Active<b id="active">0</b></div>
+<div class="stat">Expired<b id="expired">0</b></div><div class="stat">Outstanding<b id="due">Rs 0</b></div>
+</div></div>
+<div class="panel"><h2 id="formTitle" style="margin-top:0">Add customer</h2>
+<form id="customerForm">
+<input type="hidden" id="editId">
+<div class="row"><input id="name" placeholder="Customer name" required><input id="mobile" placeholder="Mobile number (optional)"><input id="package" placeholder="Package (e.g. 10 MB)" required></div><br>
+<div class="row"><input id="fee" type="number" min="0" placeholder="Monthly fee (Rs)" required><label class="muted">Start date<input id="start" type="date" required></label><label class="muted">Expiry date<input id="expiry" type="date" required></label></div><br>
+<div class="row"><input id="paid" type="number" min="0" placeholder="Payment received (Rs)" value="0"><button id="saveBtn">Save customer</button><button type="button" class="secondary" id="cancelEdit">Clear</button></div>
+</form><p class="muted">Payment received is recorded against the monthly fee. You can update it when a customer pays.</p></div>
+<div class="panel"><div class="row"><input id="search" placeholder="Search name or mobile"><select id="filter"><option value="all">All customers</option><option value="active">Active</option><option value="expired">Expired</option><option value="due">Payment due</option></select><label class="muted">Import CSV<input type="file" id="importFile" accept=".csv,text/csv"></label></div></div>
+<div class="panel"><h2 style="margin-top:0">Customer records</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Package</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted" id="empty">No customers added yet.</p></div>
+
+<div class="panel" id="reviewPanel">
+  <h2 style="margin-top:0">PDF Checking Notes</h2>
+  <p class="muted">Ye notes PDF review se liye gaye hain. Ye existing customer khata ko change nahi karte aur koi naya ledger nahi banate. Debit/credit entries ko final ghalti samajhne se pehle account mein verify karein.</p>
+  <div class="row">
+    <input id="reviewSearch" placeholder="Customer ya page number search karein">
+    <select id="reviewFilter">
+      <option value="all">Tamam notes</option>
+      <option value="repeat">Repeated / bari entries</option>
+      <option value="both">Debit aur credit dono</option>
+      <option value="check">Dobara check karne wali</option>
+    </select>
+  </div><br>
+  <div class="tablewrap"><table style="min-width:760px">
+    <thead><tr><th>Customer</th><th>Pages</th><th>PDF checking note</th><th>Category</th></tr></thead>
+    <tbody id="reviewRows"></tbody>
+  </table></div>
+  <p class="muted" id="reviewEmpty">Koi matching note nahi mila.</p>
+</div>
+
+<div class="panel" id="historyPanel">
+  <h2 style="margin-top:0">Customer Debit / Credit History</h2>
+  <p class="muted">Har customer ki apni history. Debit aur Credit entries usi customer ke record ke andar save hongi.</p>
+  <div class="row">
+    <select id="historyCustomer"><option value="">Customer select karein</option></select>
+    <select id="entryType"><option value="debit">Debit</option><option value="credit">Credit</option></select>
+    <input id="entryAmount" type="number" min="1" placeholder="Amount (Rs)">
+    <input id="entryDate" type="date">
+    <input id="entryNote" placeholder="Note (optional)">
+    <button type="button" id="addEntry">Add entry</button>
+  </div><br>
+  <div id="historySummary" class="muted">History dekhne ke liye customer select karein.</div>
+  <div class="tablewrap"><table style="min-width:600px"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+</div>
+<div class="panel muted"><b>Important:</b> This is the first offline prototype. Records are saved in this browser on this device only. Multi-device sync, hosted web access, Android APK and push notifications require the next cloud/backend deployment stage. Export CSV regularly as a backup.</div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id), key='skynet_customers_v1', auth='skynet_auth_v1';
+let customers=JSON.parse(localStorage.getItem(key)||'[]');customers.forEach(c=>{if(!Array.isArray(c.entries))c.entries=[];});
+function save(){localStorage.setItem(key,JSON.stringify(customers));render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function expired(c){return c.expiry<today()}
+function money(n){return 'Rs '+Number(n||0).toLocaleString('en-PK')}
+function clearForm(){$('customerForm').reset();$('editId').value='';$('paid').value=0;$('formTitle').textContent='Add customer';$('saveBtn').textContent='Save customer'}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();let u=$('username').value.trim(),p=$('password').value;if(u!=='skynetadmin'){ $('loginMsg').textContent='Username must be skynetadmin.';return}
+let saved=localStorage.getItem(auth);if(!saved){if(p.length<4){$('loginMsg').textContent='Choose a password with at least 4 characters.';return}localStorage.setItem(auth,p);saved=p}
+if(p!==saved){$('loginMsg').textContent='Incorrect password.';return}$('login').classList.add('hidden');$('app').classList.remove('hidden');render()});
+$('logoutBtn').onclick=()=>{$('app').classList.add('hidden');$('login').classList.remove('hidden');$('password').value=''};
+$('customerForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value||String(Date.now());let i=customers.findIndex(x=>x.id===id);let old=i>=0?customers[i]:null;let c={id,name:$('name').value.trim(),mobile:$('mobile').value.trim(),pkg:$('package').value.trim(),fee:+$('fee').value,paid:+$('paid').value,start:$('start').value,expiry:$('expiry').value,entries:old?(old.entries||[]):[]};if(i>=0)customers[i]=c;else customers.push(c);save();clearForm()});
+$('cancelEdit').onclick=clearForm;
+function render(){let q=$('search').value.toLowerCase(),f=$('filter').value;let list=customers.filter(c=>(c.name+' '+c.mobile).toLowerCase().includes(q)).filter(c=>f==='all'||(f==='active'&&!expired(c))||(f==='expired'&&expired(c))||(f==='due'&&c.paid<c.fee));$('total').textContent=customers.length;$('active').textContent=customers.filter(c=>!expired(c)).length;$('expired').textContent=customers.filter(expired).length;$('due').textContent=money(customers.reduce((s,c)=>s+Math.max(0,c.fee-c.paid),0));$('rows').innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(c.pkg)}</td><td>${money(c.fee)}</td><td>${money(c.paid)}</td><td>${money(Math.max(0,c.fee-c.paid))}</td><td>${c.expiry}</td><td>${expired(c)?'<span class="pill">Expired</span>':'Active'}</td><td><div class="actions"><button class="secondary" onclick="editCustomer('${c.id}')">Edit</button><button class="danger" onclick="deleteCustomer('${c.id}')">Delete</button></div></td></tr>`).join('');$('empty').classList.toggle('hidden',list.length>0);
+let selected=$('historyCustomer').value;
+$('historyCustomer').innerHTML='<option value="">Customer select karein</option>'+customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+$('historyCustomer').value=customers.some(c=>c.id===selected)?selected:'';
+renderHistory();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+window.editCustomer=id=>{let c=customers.find(x=>x.id===id);if(!c)return;$('editId').value=c.id;$('name').value=c.name;$('mobile').value=c.mobile;$('package').value=c.pkg;$('fee').value=c.fee;$('paid').value=c.paid;$('start').value=c.start;$('expiry').value=c.expiry;$('formTitle').textContent='Edit customer';$('saveBtn').textContent='Update customer';window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteCustomer=id=>{if(confirm('Delete this customer record?')){customers=customers.filter(c=>c.id!==id);save()}};
+$('search').oninput=render;$('filter').onchange=render;
+$('exportBtn').onclick=()=>{let backup=new Blob([JSON.stringify(customers,null,2)],{type:'application/json'});let backupLink=document.createElement('a');backupLink.href=URL.createObjectURL(backup);backupLink.download='sky-net-full-backup.json';backupLink.click();URL.revokeObjectURL(backupLink.href);let cols=['name','mobile','pkg','fee','paid','start','expiry'];let csv=[cols.join(','),...customers.map(c=>cols.map(k=>'"'+String(c[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sky-net-customers.csv';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;let lines=(await file.text()).split(/\r?\n/).filter(Boolean);let headers=lines.shift().split(',').map(x=>x.trim().toLowerCase());let added=0;for(let line of lines){let vals=line.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[];vals=vals.map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));let o={};headers.forEach((h,i)=>o[h]=vals[i]||'');if(o.name){customers.push({id:String(Date.now()+added++),name:o.name,mobile:o.mobile,pkg:o.pkg||o.package||'',fee:+o.fee||0,paid:+o.paid||0,start:o.start||today(),expiry:o.expiry||today()})}}save();alert(added+' records imported. Please check the fields and dates.');e.target.value=''};
+
+const reviewNotes = [
+  {name:'Anas Markiting',pages:'1165, 1216, 1265, 1326, 1389, 1448, 1504',note:'Har listed page par Rs 13,000 debit',category:'repeat'},
+  {name:'Rehan SKY',pages:'1338',note:'Rs 13,000 debit',category:'repeat'},
+  {name:'Rehan SKY',pages:'1286, 1317, 1322',note:'Rs 3,000 credit; Rs 5,000 credit; Rs 5,000 credit',category:'repeat'},
+  {name:'Noman Sager 166 Site',pages:'1307, 1324, 1465, 1503',note:'Rs 1,000 debit aur credit entries dono report hui hain',category:'repeat'},
+  {name:'G Ariya New',pages:'1496–1497',note:'Rs 1,100 debit aur Rs 1,100 credit',category:'both'},
+  {name:'Furqan Sageer Site',pages:'1385',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'National_Gharmer Shadman',pages:'1392',note:'Rs 1,500 debit aur credit',category:'both'},
+  {name:'Waseem.Nizam Gali',pages:'1403',note:'Rs 1,300 ki 2 debit aur 1 credit entries',category:'both'},
+  {name:'Hurera Ajju Gali',pages:'1432, 1466',note:'Dono pages par Rs 1,000 debit aur credit',category:'both'},
+  {name:'Shan_Shad_Rhman',pages:'1433',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'M_Furqan_Abid',pages:'1433',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Adnan_Foji_Bhai',pages:'1435',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Owais_66_Jawaid_Gali',pages:'1458',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Khuram_Sdaqat_Bhai',pages:'1458',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Hamza_Srdae_Gali',pages:'1460',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Raza babo gali',pages:'1462',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Arbaz Shad Gali',pages:'1463',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Sagher_Site_New',pages:'1498',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Saqib_Asif_Nizam',pages:'1501',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'Waseem Tata brabr',pages:'1503',note:'Rs 1,000 debit aur credit',category:'both'},
+  {name:'National_Gharmer Shadman',pages:'1453, 1478, 1516',note:'Har listed page par Rs 1,500 debit',category:'check'},
+  {name:'Furqan Sageer Site',pages:'1475, 1507',note:'Har listed page par Rs 1,000 debit',category:'check'},
+  {name:'Waseem.Nizam Gali',pages:'1465, 1518',note:'Har listed page par Rs 1,000 debit',category:'check'},
+  {name:'Adnan_Foji_Bhai',pages:'1468, 1510',note:'Har listed page par Rs 1,000 debit',category:'check'},
+  {name:'Owais_66_Jawaid_Gali',pages:'1494',note:'Rs 1,000 debit',category:'check'},
+  {name:'Khuram_Sdaqat_Bhai',pages:'1494',note:'Rs 1,000 debit',category:'check'},
+  {name:'Hamza_Srdae_Gali',pages:'1492',note:'Rs 1,000 debit',category:'check'},
+  {name:'Arbaz Shad Gali',pages:'1490',note:'Rs 1,000 debit',category:'check'}
+];
+
+function renderHistory(){
+ const id=$('historyCustomer').value, c=customers.find(x=>x.id===id);
+ if(!c){$('historySummary').textContent='History dekhne ke liye customer select karein.';$('historyRows').innerHTML='';return}
+ const entries=c.entries||[];
+ const debit=entries.filter(e=>e.type==='debit').reduce((s,e)=>s+Number(e.amount||0),0);
+ const credit=entries.filter(e=>e.type==='credit').reduce((s,e)=>s+Number(e.amount||0),0);
+ $('historySummary').textContent=`${c.name} — Total Debit: ${money(debit)} | Total Credit: ${money(credit)} | Net: ${money(debit-credit)}`;
+ $('historyRows').innerHTML=entries.slice().reverse().map(e=>`<tr><td>${esc(e.date||'')}</td><td>${e.type==='debit'?'Debit':'Credit'}</td><td>${money(e.amount)}</td><td>${esc(e.note||'')}</td></tr>`).join('');
+}
+$('historyCustomer').onchange=renderHistory;
+$('entryDate').value=today();
+$('addEntry').onclick=()=>{
+ const c=customers.find(x=>x.id===$('historyCustomer').value), amount=Number($('entryAmount').value);
+ if(!c){alert('Pehle customer select karein.');return}
+ if(!Number.isFinite(amount)||amount<=0){alert('Sahi amount likhein.');return}
+ if(!Array.isArray(c.entries))c.entries=[];
+ c.entries.push({type:$('entryType').value,amount,date:$('entryDate').value||today(),note:$('entryNote').value.trim()});
+ localStorage.setItem(key,JSON.stringify(customers));
+ $('entryAmount').value='';$('entryNote').value='';render();
+};
+
+function renderReviewNotes(){
+  const q=$('reviewSearch').value.trim().toLowerCase(), f=$('reviewFilter').value;
+  const list=reviewNotes.filter(n=>(n.name+' '+n.pages+' '+n.note).toLowerCase().includes(q)).filter(n=>f==='all'||n.category===f);
+  $('reviewRows').innerHTML=list.map(n=>`<tr><td>${esc(n.name)}</td><td>${esc(n.pages)}</td><td>${esc(n.note)}</td><td>${n.category==='repeat'?'Repeated / bari':n.category==='both'?'Debit + credit':'Dobara check'}</td></tr>`).join('');
+  $('reviewEmpty').classList.toggle('hidden',list.length>0);
+}
+$('reviewSearch').oninput=renderReviewNotes;
+$('reviewFilter').onchange=renderReviewNotes;
+
+renderReviewNotes();
+if(localStorage.getItem(auth))$('loginMsg').textContent='Enter your admin password to continue.';
+</script></body></html>
